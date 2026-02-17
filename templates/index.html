@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Price Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #ffffff;
+            --card-bg: #ffffff;
+            --text: #000000;
+            --text-muted: #334155;
+            --input-bg: #f8fafc;
+            --border: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-weight: 600;
+            /* Bold for readability */
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 0;
+            /* Remove padding for header effect */
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.025em;
+        }
+
+        p.subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 1.5rem;
+            row-gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        label {
+            font-size: 0.875rem;
+            color: var(--text);
+            /* Black */
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+        }
+
+        input {
+            background-color: var(--input-bg);
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            color: var(--text);
+            /* Black */
+            font-size: 1.125rem;
+            outline: none;
+            transition: all 0.2s;
+            font-weight: 700;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            background-color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            font-size: 1.125rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 2.5rem;
+            padding: 2rem;
+            background-color: #f8fafc;
+            border-radius: 1.25rem;
+            text-align: center;
+            display: none;
+            border: 2px solid #e2e8f0;
+        }
+
+        .result h2 {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin: 0;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .result span {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--text);
+            /* Bold Black */
+            display: block;
+            margin-top: 0.75rem;
+        }
+
+        .loading {
+            text-align: center;
+            display: none;
+            color: var(--text-muted);
+            margin-top: 1rem;
+        }
+
+        .error {
+            color: #ef4444;
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Share Price ML</h1>
+            <p class="subtitle">Enter the last 10 closing prices to predict the next day.</p>
+        </div>
+
+        <div class="content">
+            <div class="input-group" id="inputGrid">
+                <!-- Dynamic input creation -->
+            </div>
+
+            <button id="predictBtn">Predict Next Price</button>
+
+            <div class="loading" id="loading">Analyzing market data...</div>
+            <div class="error" id="error"></div>
+
+            <div class="result" id="resultContainer">
+                <h2>Predicted Next Close</h2>
+                <span id="predictedPrice">₹ 0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const grid = document.getElementById('inputGrid');
+        const predictBtn = document.getElementById('predictBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const resultContainer = document.getElementById('resultContainer');
+        const predictedPrice = document.getElementById('predictedPrice');
+
+        // Create 10 inputs
+        for (let i = 1; i <= 10; i++) {
+            const div = document.createElement('div');
+            div.className = 'input-field';
+            div.innerHTML = `
+                <label>Day ${i}</label>
+                <input type="number" step="0.01" class="price-input" placeholder="0.00">
+            `;
+            grid.appendChild(div);
+        }
+
+        predictBtn.addEventListener('click', async () => {
+            const inputs = document.querySelectorAll('.price-input');
+            const prices = Array.from(inputs).map(input => parseFloat(input.value));
+
+            if (prices.some(isNaN)) {
+                showError('Please fill in all 10 price values.');
+                return;
+            }
+
+            hideError();
+            showLoading();
+            resultContainer.style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prices })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    predictedPrice.textContent = data.prediction.toLocaleString('en-US', {
+                        style: 'currency',
+                        currency: 'USD'
+                    }).replace('$', '₹ '); // Using Indian Rupee symbol as per dataset context
+                    resultContainer.style.display = 'block';
+                }
+            } catch (err) {
+                showError('Server connection failed. Make sure Flask is running.');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        function showLoading() { loading.style.display = 'block'; }
+        function hideLoading() { loading.style.display = 'none'; }
+        function showError(msg) {
+            error.textContent = msg;
+            error.style.display = 'block';
+        }
+        function hideError() { error.style.display = 'none'; }
+    </script>
+</body>
+
+</html>
